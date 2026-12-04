@@ -40,7 +40,7 @@ jobs:
         run: go mod verify
       - name: Check generated bindings
         run: |
-          go run github.com/egoist/mygo/cmd/mygo generate
+          go tool mygo generate
           git diff --exit-code -- src/mygo.ts
       - name: Validate PowerShell release scripts
         if: runner.os == 'Windows'
@@ -56,7 +56,7 @@ jobs:
       - name: Test Go packages
         run: go test ./...
       - name: Vet Go and MyGo lifetimes
-        run: go run github.com/egoist/mygo/cmd/mygo vet .
+        run: go tool mygo vet .
       - name: Typecheck and build frontend
         run: bun run build:web
       # Compile only: push to main never makes or publishes installers.

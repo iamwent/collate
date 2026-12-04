@@ -42,7 +42,7 @@ func configurePortableAt(exe string) error {
 		mygo.PathLogs:     filepath.Join(root, "Logs"),
 		mygo.PathTemp:     filepath.Join(root, "Temp"),
 	}
-	// MyGo 0.5.5 derives the WebView2 profile directly from LOCALAPPDATA,
+	// MyGo derives the WebView2 profile directly from LOCALAPPDATA,
 	// independently of App.SetPath. Override only this process's environment.
 	local := filepath.Join(root, "LocalAppData")
 	for _, dir := range append([]string{local}, mapPaths(paths)...) {

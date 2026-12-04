@@ -51,7 +51,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Build universal macOS app and disk image
-        run: go run github.com/egoist/mygo/cmd/mygo build -platform darwin/universal
+        run: go tool mygo build -platform darwin/universal
       - name: Smoke test macOS application startup
         run: |
           set -euo pipefail
@@ -79,7 +79,7 @@ jobs:
           codesign --verify --deep --strict "$app"
           mkdir -p release
           ditto -c -k --sequesterRsrc --keepParent "$app" "release/collate-${COLLATE_VERSION}-macos-universal.zip"
-          cp "build/darwin-universal/collate ${COLLATE_VERSION}.dmg" "release/collate-${COLLATE_VERSION}-macos-universal.dmg"
+          cp "build/darwin-universal/collate-${COLLATE_VERSION}.dmg" "release/collate-${COLLATE_VERSION}-macos-universal.dmg"
       - uses: actions/upload-artifact@v7
         with:
           name: release-macos
@@ -105,7 +105,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Build Windows application and inner installer
-        run: go run github.com/egoist/mygo/cmd/mygo build -platform windows/amd64
+        run: go tool mygo build -platform windows/amd64
       - name: Build small Windows installer
         shell: pwsh
         run: ./scripts/release/windows.ps1 -Version $env:COLLATE_VERSION

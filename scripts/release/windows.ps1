@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $project = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$inner = Join-Path $project "build/windows-amd64/collate Setup $Version amd64.exe"
+$inner = Join-Path $project "build/windows-amd64/collate-setup-$Version-amd64.exe"
 if (-not (Test-Path $inner -PathType Leaf)) { throw "MyGo installer is missing: $inner" }
 $release = Join-Path $project 'release'
 New-Item -ItemType Directory -Force $release | Out-Null

@@ -13,11 +13,11 @@ bun run generate      # Go 服务变更后重新生成 src/mygo.ts
 bun test              # 六项操作的导出/重读与边界测试
 bun run build:web     # TypeScript 检查与前端打包
 CGO_ENABLED=0 go test ./...
-go run github.com/egoist/mygo/cmd/mygo vet .
+go tool mygo vet .
 bun run build         # 原生应用打包
 ```
 
-也可用 `bunx mygo build -skip-dmg` 只生成 macOS 应用包。MyGo CLI 与 Go 版本不匹配导致 vet 的 export-data 版本错误时，上述 `go run … vet .` 会用项目 Go 工具链编译同一版本的检查器。
+也可用 `bunx mygo build -skip-dmg` 只生成 macOS 应用包。MyGo CLI 与 Go 版本不匹配导致 vet 的 export-data 版本错误时，上述 `go tool mygo vet .` 会用项目 Go 工具链编译同一版本的检查器。
 
 关键文件：`src/pdf.ts` 为页面模型与导出逻辑，`src/main.ts` 为交互和缩略图，`main.go` 为原生保存服务，`vite.config.ts` 负责离线预览资源。生成的 TypeScript 服务绑定保留在 `src/mygo.ts`，不要手动编辑。
 
@@ -131,7 +131,7 @@ README 的中英文版本共用 [`docs/images/screenshot.jpg`](images/screenshot
 
 [便携版说明](windows-portable.md)同时打入 ZIP。`scripts/release/windows-portable.ps1` 将原生 EXE、`collate.portable` 标记、协议与说明放入 `Collate Portable` 目录；应用前端资源嵌入 EXE，无需安装器与图标旁载文件。产物为 `collate-<版本>-windows-x64-portable.zip`，与安装包一起发布。它依赖电脑上已有的 WebView2 140+，不会自动安装运行时。`webview.go` 在创建窗口前调用 MyGo 的 `WebViewAvailable()`；未找到运行时时显示原生提示，用户可选择打开微软官网下载页面或退出，然后结束应用，避免直接创建窗口触发 panic。可用性接口不校验版本号，也不保证已安装运行时未损坏。
 
-`portable.go` 在 `App.Run` 前检测 EXE 同目录的标记，将 MyGo 的用户数据、缓存、日志与临时路径，以及当前进程的 `APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 和 WebView2 profile 定向到 EXE 同目录的 `Data` 下。MyGo 0.5.5 的 Windows 后端独立按 `LOCALAPPDATA/collate/WebView2` 创建 profile，仅调用 `App.SetPath` 不足以改变它，因此同时配置当前进程环境；不修改系统或用户的环境变量。安装版不带标记，保持原有路径。数据目录不可写时显示错误并退出，不回退到用户目录。
+`portable.go` 在 `App.Run` 前检测 EXE 同目录的标记，将 MyGo 的用户数据、缓存、日志与临时路径，以及当前进程的 `APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 和 WebView2 profile 定向到 EXE 同目录的 `Data` 下。MyGo 的 Windows 后端独立按 `LOCALAPPDATA/collate/WebView2` 创建 profile，仅调用 `App.SetPath` 不足以改变它，因此同时配置当前进程环境；不修改系统或用户的环境变量。安装版不带标记，保持原有路径。数据目录不可写时显示错误并退出，不回退到用户目录。
 
 本地 Go 测试覆盖安装版路径不变、含空格/中文目录、整目录移动后数据保留、继承的 profile 覆盖及写入失败。Release 的 Windows 实机检查脚本 `test-windows-portable.ps1` 从不同工作目录启动真实应用，检查 WebView2 子进程的 `--user-data-dir`，通过 Windows UI Automation 等待首页的文件选择按钮渲染完成，再关闭应用并等待 WebView2 退出；检查实际 `EBWebView/Default/Preferences` 与窗口状态文件，随后写入非默认窗口尺寸，整目录移动后再次启动并验证窗口尺寸恢复，以及原有 AppData 下的 Collate 目录未改变；失败阻止发布。脚本须在 Windows 执行，本机交叉编译或语法检查不等于该实机检查已通过。
 
